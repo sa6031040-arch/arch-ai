@@ -1,40 +1,42 @@
 # ArchAI Studio
 
-A small first step toward a personal architectural design assistant. This starter provides a web dashboard, a chat-shaped interface, and separate SketchUp, Revit, and AutoCAD buttons.
+ArchAI Studio is a lightweight starter web app for architectural design conversations. It uses Streamlit and needs no paid API key or large local AI model.
 
-## What works right now
+## What works
 
-- The Streamlit dashboard runs in a browser.
-- You can type messages and see them in the chat history for the current session.
-- The three design-software buttons show a clear message that those integrations are not implemented.
-- Chat replies are labeled local demo replies. There is no AI model, paid API, or software integration connected yet.
+- A ChatGPT-style chat area with a working message input.
+- Rule-based architectural demo replies about plans, interiors, elevations, daylight, and materials.
+- Conversation history is kept in Streamlit session state while the current browser session is active. Use **Clear conversation** to start over.
+- Separate SketchUp, Revit, and AutoCAD buttons remain visible, but each is clearly marked as not implemented.
 
-PDF/image uploads and design assistance are intentionally left for later steps.
+**Important:** The current assistant is a rule-based mock, not a real AI model. Replies are generated from simple built-in topic checks. No external service, paid API, or API key is used. It is for early design brainstorming, not code-compliant or structural engineering advice. Conversation history is temporary and is not saved to a database.
 
 ## Run in a cloud development environment
 
-The project is small, so it avoids installing a large AI model on your laptop. You can use GitHub Codespaces or another cloud Python environment.
+The app is small and does not install a large model on your laptop. GitHub Codespaces or another cloud Python environment works well.
 
-1. Open this repository in a cloud development environment.
-2. In the terminal, install the one dependency:
+1. Open this repository in your cloud development environment.
+2. In its terminal, install the dependency:
 
    ```bash
    pip install -r requirements.txt
    ```
 
-3. Start the website:
+3. Start the app:
 
    ```bash
    streamlit run app.py
    ```
 
-4. Open the preview URL provided by the environment.
+4. Open the preview URL. In Codespaces, open the forwarded port shown in the **Ports** tab (usually 8501).
 
-For GitHub Codespaces, use the **Ports** tab and open the forwarded port shown for Streamlit (usually 8501).
+## Test the chat
 
-## Beginner-friendly next steps
+1. Enter a question such as **“How should I organize a small apartment floor plan?”** and press Enter.
+2. Confirm your message and a clearly labeled demo response appear in the chat.
+3. Try **“What should I consider for a west-facing elevation?”** to see a different topic-specific response.
+4. Send another message and confirm the earlier conversation remains visible.
+5. Select **Clear conversation** and confirm the chat history disappears.
+6. Click each design-software button to confirm it says the integration is not implemented.
 
-1. Make the dashboard and chat layout comfortable to use.
-2. Add floor-plan uploads for PDFs and images, then show the uploaded file without claiming to interpret it.
-3. Add a free/open-source AI option and clearly explain any hosting or setup requirements before connecting it.
-4. Investigate each design-software integration separately. Keep it marked as unavailable until there is a tested connection.
+No SketchUp, Revit, or AutoCAD integration, file upload, persistent storage, or real AI connection is part of this step.
