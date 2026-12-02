@@ -1,42 +1,79 @@
 # ArchAI Studio
 
-ArchAI Studio is a lightweight starter web app for architectural design conversations. It uses Streamlit and needs no paid API key or large local AI model.
+ArchAI Studio is a lightweight Streamlit chat app for architectural engineering and design. The existing dashboard and SketchUp, Revit, and AutoCAD placeholder buttons remain unchanged. The chat backend sends questions to Google's Gemini API; there are no mock answers or paid-service fallbacks.
 
-## What works
+## Project structure
 
-- A ChatGPT-style chat area with a working message input.
-- Rule-based architectural demo replies about plans, interiors, elevations, daylight, and materials.
-- Conversation history is kept in Streamlit session state while the current browser session is active. Use **Clear conversation** to start over.
-- Separate SketchUp, Revit, and AutoCAD buttons remain visible, but each is clearly marked as not implemented.
+```text
+.
+├── app.py              # Dashboard, chat UI, and environment-variable configuration
+├── ai.py               # Server-side Gemini API client and error handling
+├── requirements.txt    # Streamlit and HTTP client dependencies
+├── tests/test_ai.py    # Offline unit tests (HTTP is simulated only inside tests)
+├── .gitignore
+└── README.md
+```
 
-**Important:** The current assistant is a rule-based mock, not a real AI model. Replies are generated from simple built-in topic checks. No external service, paid API, or API key is used. It is for early design brainstorming, not code-compliant or structural engineering advice. Conversation history is temporary and is not saved to a database.
+The chat interface and prior demo backend were both in `app.py`. The demo reply function has been removed. The actual API client is now separated into `ai.py` so it can be tested independently.
 
-## Run in a cloud development environment
+## Provider recommendation
 
-The app is small and does not install a large model on your laptop. GitHub Codespaces or another cloud Python environment works well.
+This version uses Google's Gemini API with `gemini-2.5-flash`, called server-side. It requires a Gemini API key created through Google AI Studio. Google may provide free-tier access, but eligibility, model availability, and quotas can change. Review Google's current pricing and limits before use. To avoid charges, use only free-tier access and do not enable paid billing. This app has no paid fallback; if the API is unavailable or its free quota is exhausted, it displays an error instead of returning a fake answer.
 
-1. Open this repository in your cloud development environment.
-2. In its terminal, install the dependency:
+The app sends recent conversation turns to Gemini and gives it instructions for architectural engineering, AutoCAD, SketchUp, Revit, BIM, MEP, interior design, and construction. It does not connect to those programs or inspect or edit their files. AI output is general guidance, not a substitute for project-specific code checks or qualified engineering review.
 
-   ```bash
-   pip install -r requirements.txt
-   ```
+## Configure the API key securely
 
-3. Start the app:
+The key is read only from the server environment as `GEMINI_API_KEY`; it is not embedded in source code, sent to browser JavaScript, or placed in the request URL. Do not commit keys into GitHub.
 
-   ```bash
-   streamlit run app.py
-   ```
+### GitHub Codespaces or another cloud environment
 
-4. Open the preview URL. In Codespaces, open the forwarded port shown in the **Ports** tab (usually 8501).
+Set `GEMINI_API_KEY` in the environment's secret settings, then restart the app. For a temporary Codespaces session, you can enter the key into the terminal without putting it into a file:
 
-## Test the chat
+```bash
+export GEMINI_API_KEY="your-key-here"
+```
 
-1. Enter a question such as **“How should I organize a small apartment floor plan?”** and press Enter.
-2. Confirm your message and a clearly labeled demo response appear in the chat.
-3. Try **“What should I consider for a west-facing elevation?”** to see a different topic-specific response.
-4. Send another message and confirm the earlier conversation remains visible.
-5. Select **Clear conversation** and confirm the chat history disappears.
-6. Click each design-software button to confirm it says the integration is not implemented.
+Optionally choose the model through `GEMINI_MODEL`; otherwise the app uses `gemini-2.5-flash`:
 
-No SketchUp, Revit, or AutoCAD integration, file upload, persistent storage, or real AI connection is part of this step.
+```bash
+export GEMINI_MODEL="gemini-2.5-flash"
+```
+
+Avoid committing `.env` files or typing a real key into a shared/public terminal. `.gitignore` already excludes `.streamlit/secrets.toml`, but this app intentionally reads environment variables as requested.
+
+For Streamlit Community Cloud, add `GEMINI_API_KEY` and optionally `GEMINI_MODEL` in the app's deployment environment/secrets settings. Do not put the key in repository files.
+
+## Run the application
+
+```bash
+pip install -r requirements.txt
+streamlit run app.py
+```
+
+Open the URL printed by Streamlit. In Codespaces, open the forwarded port (usually 8501) from the **Ports** tab. If no key is configured, chat input is disabled and the app explains how to configure it; it does not pretend an AI response was generated.
+
+## Test
+
+Run offline unit tests (these simulate HTTP only to test request formatting and error handling; they do not generate or show mock chat answers):
+
+```bash
+python -m unittest discover -s tests -v
+```
+
+A live-provider test requires your own `GEMINI_API_KEY` and internet connection. To test it manually:
+
+1. Set the key as an environment variable and start the app.
+2. Ask: **“How should I coordinate a Revit BIM model with MEP?”**
+3. Ask a follow-up question and confirm the earlier turns remain in the conversation.
+4. Try questions about AutoCAD workflows, SketchUp modeling concepts, interior design, and construction sequencing. The assistant can explain workflows but cannot operate those applications.
+5. Use **Clear conversation** to reset the visible history.
+6. To test error handling, temporarily use an invalid key or exceed the provider's quota. The app should show an error and should not produce a mock answer.
+
+I cannot run a live model call here because no API key was provided. The automated test file is included, but it should be run in your cloud environment after installing requirements.
+
+Conversation history is retained in Streamlit session state for the browser session. Up to the latest 12 chat messages are sent to the model on each request. Avoid sending confidential project information unless you have checked the provider's data terms.
+
+## Scope
+
+PDF/image uploads and working SketchUp, Revit, and AutoCAD integrations are not included. The software buttons remain explicit placeholders. The app does not save conversations permanently.
